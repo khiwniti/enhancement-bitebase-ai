@@ -1,56 +1,126 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
-/node_modules
-/.pnp
+# Dependencies
+node_modules/
 .pnp.*
+
+# Yarn
 .yarn/*
 !.yarn/patches
-!.yarn/plugins
 !.yarn/releases
+!.yarn/plugins
+!.yarn/sdks
 !.yarn/versions
+.yarnrc.yml
+yarn-error.log
+.yarn-integrity
 
-# testing
-/coverage
+# Next.js
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/.vercel/
 
-# next.js
-/.next/
-/out/
+# Backend Build
+backend/dist/
+backend/build/
 
-# production
-/build
+# Agent Build
+backend/agent/dist/
+backend/agent/build/
 
-# misc
-.DS_Store
-*.pem
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
 
-# debug
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+logs
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+lerna-debug.log*
 
-# local env files
-.env*.local
-.env
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
 
-# vercel
+# Coverage directory used by tools like istanbul
+coverage/
+*.lcov
+
+# nyc test coverage
+.nyc_output
+
+# IDEs and editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary folders
+tmp/
+temp/
+
+# Vercel
 .vercel
 
-# typescript
+# TypeScript
 *.tsbuildinfo
-next-env.d.ts
 
-# Tempo
+# Optional npm cache directory
+.npm
 
-node_modules/
-**/tempobook/dynamic/
-**/tempobook/storyboards/
+# Optional eslint cache
+.eslintcache
 
-# remove git history
-.git
+# Microbundle cache
+.rpt2_cache/
+.rts2_cache_cjs/
+.rts2_cache_es/
+.rts2_cache_umd/
 
-.github/
-*.log
-*.log
+# Optional REPL history
+.node_repl_history
 
-/src/generated/prisma
+# Output of 'npm pack'
+*.tgz
+
+# Yarn Integrity file
+.yarn-integrity
+
+# parcel-bundler cache (https://parceljs.org/)
+.cache
+.parcel-cache
+
+# Next.js build output
+.next
+
+# Nuxt.js build / generate output
+.nuxt
+dist
+
+# Gatsby files
+.cache/
+public
+
+# Storybook build outputs
+.out
+.storybook-out
+
+# Temporary folders
+tmp/
+temp/

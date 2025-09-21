@@ -29,7 +29,14 @@
       "Bash(bun dev:ui:*)",
       "Bash(bun install:*)",
       "Bash(npx tsc:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(bun run tsc:*)",
+      "Bash(./node_modules/.bin/tsc:*)",
+      "Bash(./node_modules/typescript/bin/tsc:*)",
+      "Bash(bun build:*)",
+      "Bash(next build:*)"
     ],
     "deny": [],
     "ask": []
