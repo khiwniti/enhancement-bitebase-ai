@@ -1,31 +1,64 @@
 {
   "version": 2,
   "name": "bitebase-ai-backend",
+  "framework": null,
   "builds": [
     {
-      "src": "server.ts",
+      "src": "api/**/*.ts",
       "use": "@vercel/node",
       "config": {
-        "includeFiles": ["agent/**", "api/**", "prisma/**", ".env"]
+        "includeFiles": ["prisma/**/*", "agent/**/*"]
       }
     }
   ],
   "routes": [
     {
-      "src": "/api/(.*)",
-      "dest": "/server.js"
-    },
-    {
-      "src": "/agent/(.*)",
-      "dest": "/server.js"
-    },
-    {
       "src": "/health",
-      "dest": "/server.js"
+      "dest": "/api/routes/health.js"
     },
     {
-      "src": "/(.*)",
-      "dest": "/server.js"
+      "src": "/api/health/(.*)",
+      "dest": "/api/routes/health.js"
+    },
+    {
+      "src": "/api/chat/(.*)",
+      "dest": "/api/routes/chat.js"
+    },
+    {
+      "src": "/api/map/(.*)",
+      "dest": "/api/routes/map.js"
+    },
+    {
+      "src": "/api/reports/(.*)",
+      "dest": "/api/routes/reports.js"
+    },
+    {
+      "src": "/api/session/(.*)",
+      "dest": "/api/routes/session.js"
+    },
+    {
+      "src": "/api/ui/(.*)",
+      "dest": "/api/routes/ui.js"
+    },
+    {
+      "src": "/api/state/(.*)",
+      "dest": "/api/routes/state.js"
+    },
+    {
+      "src": "/api/agent/(.*)",
+      "dest": "/api/routes/agent.js"
+    },
+    {
+      "src": "/api/auth/(.*)",
+      "dest": "/api/routes/auth.js"
+    },
+    {
+      "src": "/api/restaurants/(.*)",
+      "dest": "/api/routes/restaurants.js"
+    },
+    {
+      "src": "/api/(.*)",
+      "dest": "/api/index.js"
     }
   ],
   "env": {
@@ -35,16 +68,41 @@
     "FRONTEND_URL": "@frontend_url",
     "OPENAI_API_KEY": "@openai_api_key",
     "ANTHROPIC_API_KEY": "@anthropic_api_key",
-    "NODE_ENV": "production"
+    "GOOGLE_API_KEY": "@google_api_key",
+    "MAPBOX_ACCESS_TOKEN": "@mapbox_access_token",
+    "NODE_ENV": "production",
+    "VERCEL": "1"
   },
   "functions": {
     "api/**/*.ts": {
       "runtime": "nodejs18.x",
-      "maxDuration": 30
-    },
-    "agent/**/*.ts": {
-      "runtime": "nodejs18.x",
-      "maxDuration": 30
+      "maxDuration": 30,
+      "memory": 1024
     }
-  }
+  },
+  "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Access-Control-Allow-Methods",
+          "value": "GET, POST, PUT, DELETE, PATCH, OPTIONS"
+        },
+        {
+          "key": "Access-Control-Allow-Headers",
+          "value": "Content-Type, Authorization, X-Requested-With"
+        },
+        {
+          "key": "Access-Control-Max-Age",
+          "value": "86400"
+        }
+      ]
+    }
+  ],
+  "installCommand": "npm install",
+  "buildCommand": "npm run vercel-build"
 }

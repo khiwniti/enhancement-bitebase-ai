@@ -24,7 +24,7 @@ import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 
 // Set Mapbox access token from environment variable
-mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN || 'pk.eyJ1Ijoia2hpd25pdGkiLCJhIjoiY205eDFwMzl0MHY1YzJscjB3bm4xcnh5ZyJ9.ANGVE0tiA9NslBn8ft_9fQ';
+mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN || '';
 
 type MarkerType = "location" | "poi" | "business" | "route" | "custom";
 
@@ -353,7 +353,7 @@ const MapComponent = () => {
         <Button 
           size="sm" 
           variant="outline" 
-          className="bg-white/90 backdrop-blur-sm shadow-md"
+          className="bg-gray-800/90 dark:bg-gray-800/90 backdrop-blur-sm shadow-md"
           onClick={() => setShowTools(!showTools)}
         >
           <Settings className="h-3 w-3" />
@@ -365,7 +365,7 @@ const MapComponent = () => {
           <Button 
             size="sm" 
             variant="outline" 
-            className="bg-white/90 backdrop-blur-sm shadow-md"
+            className="bg-gray-800/90 dark:bg-gray-800/90 backdrop-blur-sm shadow-md"
             onClick={handleZoomIn}
           >
             <ZoomIn className="h-3 w-3" />
@@ -373,7 +373,7 @@ const MapComponent = () => {
           <Button 
             size="sm" 
             variant="outline" 
-            className="bg-white/90 backdrop-blur-sm shadow-md"
+            className="bg-gray-800/90 dark:bg-gray-800/90 backdrop-blur-sm shadow-md"
             onClick={handleZoomOut}
           >
             <ZoomOut className="h-3 w-3" />
@@ -383,7 +383,7 @@ const MapComponent = () => {
 
       {/* Expandable Tools Panel */}
       {showTools && (
-        <div className="absolute top-2 left-2 z-20 bg-white/95 backdrop-blur-sm rounded-lg shadow-lg border p-2">
+        <div className="absolute top-2 left-2 z-20 bg-gray-800/95 dark:bg-gray-800/95 backdrop-blur-sm rounded-lg shadow-lg border border-gray-600 p-2">
           <div className="flex flex-wrap gap-1 text-xs max-w-xs">
             <Badge variant="outline" className="px-1 text-[10px]">
               🔍 {mapState.zoom.toFixed(1)}

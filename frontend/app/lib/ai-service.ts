@@ -42,7 +42,7 @@ class AIService {
   private conversationHistory: AIMessage[] = [];
 
   constructor() {
-    this.baseUrl = process.env.NEXT_PUBLIC_LANGGRAPH_ENDPOINT || 'http://localhost:8123';
+    this.baseUrl = process.env.NEXT_PUBLIC_LANGGRAPH_ENDPOINT || '';
     this.model = 'starterAgent'; // LangGraph assistant ID
     
     // Initialize with system context
@@ -70,6 +70,16 @@ class AIService {
 
   async sendMessage(message: string, mapContext: MapContext): Promise<AIServiceResponse> {
     try {
+      // Check if endpoint is configured
+      if (!this.baseUrl) {
+        return {
+          message: "AI service is not configured. Please set NEXT_PUBLIC_LANGGRAPH_ENDPOINT environment variable.",
+          actions: [],
+          success: false,
+          error: "Missing AI service endpoint configuration"
+        };
+      }
+
       // Clear conversation history to avoid malformed tool calls from previous sessions
       // TODO: Remove this once tool call issues are resolved
       this.clearHistory();

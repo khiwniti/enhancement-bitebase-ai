@@ -393,7 +393,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "/teamspace/studios/this_studio/bitebase-ai/src/generated/prisma",
+      "value": "/teamspace/studios/this_studio/openhands-temp/enhancement-bitebase-ai/src/generated/prisma",
       "fromEnvVar": null
     },
     "config": {
@@ -407,12 +407,11 @@ const config = {
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "/teamspace/studios/this_studio/bitebase-ai/prisma/schema.prisma",
+    "sourceFilePath": "/teamspace/studios/this_studio/openhands-temp/enhancement-bitebase-ai/prisma/schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {
-    "rootEnvPath": "../../../.env",
-    "schemaEnvPath": "../../../.env"
+    "rootEnvPath": null
   },
   "relativePath": "../../../prisma",
   "clientVersion": "6.16.2",

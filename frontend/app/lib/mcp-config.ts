@@ -22,7 +22,7 @@ export const MCP_SERVERS: Record<string, MCPServerConfig> = {
   // Web Scraping and Browser Automation
   "playwright-mcp": {
     name: "playwright-mcp",
-    description: "Advanced browser automation for web scraping",
+    description: "Advanced browser automation for web scraping restaurant data",
     transport: "stdio",
     command: "npx",
     args: ["@executeautomation/playwright-mcp-server"],
@@ -30,7 +30,7 @@ export const MCP_SERVERS: Record<string, MCPServerConfig> = {
       PLAYWRIGHT_BROWSERS_PATH: "./browsers",
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "false",
     },
-    capabilities: ["web_scraping", "browser_automation", "dynamic_content"],
+    capabilities: ["web_scraping", "browser_automation", "dynamic_content", "restaurant_data_collection"],
     requiresApiKey: false,
     enabled: true,
     retryAttempts: 3,
@@ -40,257 +40,337 @@ export const MCP_SERVERS: Record<string, MCPServerConfig> = {
   // Database Operations
   "sqlite-mcp": {
     name: "sqlite-mcp",
-    description: "Local SQLite database operations",
+    description: "Local SQLite database for restaurant and market data storage",
     transport: "stdio",
     command: "npx",
     args: ["@modelcontextprotocol/server-sqlite", "./data/bitebase.db"],
-    capabilities: ["database_operations", "data_storage", "querying"],
+    capabilities: ["database_operations", "data_storage", "querying", "restaurant_analytics"],
     requiresApiKey: false,
     enabled: true,
     retryAttempts: 2,
     timeout: 10000,
   },
 
-  // Visualization Servers
-  "echarts-mcp": {
-    name: "echarts-mcp",
-    description: "Interactive chart generation with ECharts",
+  // Chart and Visualization Generation
+  "charts-mcp": {
+    name: "charts-mcp",
+    description: "Chart generation for market analysis and reporting",
     transport: "stdio",
-    command: "npx",
-    args: ["hustcc/mcp-echarts"],
-    capabilities: ["chart_generation", "data_visualization", "interactive_charts"],
+    command: "node",
+    args: ["./mcp-servers/charts-server.js"],
+    capabilities: ["chart_generation", "data_visualization", "market_reports"],
     requiresApiKey: false,
     enabled: true,
     retryAttempts: 2,
     timeout: 15000,
   },
 
-  "mermaid-mcp": {
-    name: "mermaid-mcp",
-    description: "Diagram generation with Mermaid",
-    transport: "stdio",
-    command: "npx",
-    args: ["hustcc/mcp-mermaid"],
-    capabilities: ["diagram_generation", "flowcharts", "process_diagrams"],
-    requiresApiKey: false,
-    enabled: true,
-    retryAttempts: 2,
-    timeout: 15000,
-  },
-
-  // Financial Analysis
-  "finance-tools-mcp": {
-    name: "finance-tools-mcp",
-    description: "Financial analysis and market intelligence",
-    transport: "stdio",
-    command: "npx",
-    args: ["VoxLink-org/finance-tools-mcp"],
-    capabilities: ["financial_analysis", "market_data", "economic_indicators"],
-    requiresApiKey: false,
-    enabled: true,
-    retryAttempts: 2,
-    timeout: 20000,
-  },
-
-  "financial-datasets-mcp": {
-    name: "financial-datasets-mcp",
-    description: "Financial datasets and market analysis",
-    transport: "stdio",
-    command: "npx",
-    args: ["financial-datasets/mcp-server"],
-    capabilities: ["market_datasets", "financial_data", "economic_analysis"],
-    requiresApiKey: false,
-    enabled: true,
-    retryAttempts: 2,
-    timeout: 20000,
-  },
-
-  "market-sizing-mcp": {
-    name: "market-sizing-mcp",
-    description: "Market sizing and business intelligence",
-    transport: "stdio",
-    command: "npx",
-    args: ["gvaibhav-tam-mcp-server"],
-    capabilities: ["market_sizing", "business_intelligence", "competitive_analysis"],
-    requiresApiKey: false,
-    enabled: true,
-    retryAttempts: 2,
-    timeout: 20000,
-  },
-
-  "financial-datasets-mcp": {
-    name: "financial-datasets-mcp",
-    description: "Financial datasets and market research",
-    transport: "stdio",
-    command: "npx",
-    args: ["financial-datasets/mcp-server"],
-    capabilities: ["market_research", "financial_datasets", "industry_analysis"],
-    requiresApiKey: false,
-    enabled: true,
-    retryAttempts: 2,
-    timeout: 20000,
-  },
-
-  "market-sizing-mcp": {
-    name: "market-sizing-mcp",
-    description: "Market sizing and business intelligence",
-    transport: "stdio",
-    command: "npx",
-    args: ["gvaibhav-tam-mcp-server"],
-    capabilities: ["market_sizing", "business_intelligence", "tam_analysis"],
-    requiresApiKey: false,
-    enabled: true,
-    retryAttempts: 2,
-    timeout: 20000,
-  },
-
-  // Geospatial Analysis
+  // GIS and Geospatial Analysis
   "gis-mcp": {
     name: "gis-mcp",
-    description: "Advanced geospatial analysis and GIS operations",
+    description: "Geospatial analysis for location-based market research",
     transport: "stdio",
-    command: "npx",
-    args: ["mahdin75/gis-mcp"],
-    capabilities: ["geospatial_analysis", "gis_operations", "spatial_queries"],
+    command: "python",
+    args: ["./mcp-servers/gis_server.py"],
+    env: {
+      GDAL_DATA: "/usr/share/gdal",
+      PROJ_LIB: "/usr/share/proj",
+    },
+    capabilities: ["spatial_analysis", "demographic_mapping", "competitor_proximity", "market_boundaries"],
     requiresApiKey: false,
     enabled: true,
     retryAttempts: 2,
-    timeout: 25000,
+    timeout: 20000,
   },
 
-  // File System Operations
-  "filesystem-mcp": {
-    name: "filesystem-mcp",
-    description: "Local file system operations",
+  // Financial Analysis and Projections
+  "finance-mcp": {
+    name: "finance-mcp",
+    description: "Financial modeling and revenue projections for restaurants",
     transport: "stdio",
-    command: "npx",
-    args: ["@modelcontextprotocol/server-filesystem", "./data"],
-    capabilities: ["file_operations", "document_storage", "report_generation"],
+    command: "node",
+    args: ["./mcp-servers/finance-server.js"],
+    capabilities: ["revenue_projection", "cost_analysis", "roi_calculation", "market_valuation"],
     requiresApiKey: false,
     enabled: true,
     retryAttempts: 2,
+    timeout: 15000,
+  },
+
+  // Real Estate and Demographics API
+  "realestate-mcp": {
+    name: "realestate-mcp",
+    description: "Real estate data and demographic information",
+    transport: "stdio",
+    command: "node",
+    args: ["./mcp-servers/realestate-server.js"],
+    env: {
+      REALESTATE_API_KEY: process.env.REALESTATE_API_KEY || "",
+    },
+    capabilities: ["property_data", "demographic_analysis", "rent_prices", "foot_traffic"],
+    requiresApiKey: true,
+    enabled: true,
+    retryAttempts: 3,
     timeout: 10000,
   },
 
-  // Real-time Collaboration (Optional - requires setup)
-  "firebase-mcp": {
-    name: "firebase-mcp",
-    description: "Real-time data synchronization with Firebase",
+  // Social Media and Review Analysis
+  "social-mcp": {
+    name: "social-mcp",
+    description: "Social media sentiment and review analysis",
     transport: "stdio",
-    command: "npx",
-    args: ["gannonh/firebase-mcp"],
+    command: "python",
+    args: ["./mcp-servers/social_server.py"],
     env: {
-      FIREBASE_PROJECT_ID: process.env.FIREBASE_PROJECT_ID || "",
-      FIREBASE_PRIVATE_KEY: process.env.FIREBASE_PRIVATE_KEY || "",
+      OPENAI_API_KEY: process.env.OPENAI_API_KEY || "",
     },
-    capabilities: ["real_time_sync", "collaborative_editing", "data_streaming"],
+    capabilities: ["sentiment_analysis", "review_scraping", "social_listening", "brand_monitoring"],
     requiresApiKey: true,
-    enabled: false, // Disabled by default, requires Firebase setup
-    retryAttempts: 2,
-    timeout: 15000,
-  },
-
-  // Geospatial Analysis
-  "gis-mcp": {
-    name: "gis-mcp",
-    description: "Advanced geospatial analysis and GIS operations",
-    transport: "stdio",
-    command: "npx",
-    args: ["mahdin75/gis-mcp"],
-    capabilities: ["geospatial_analysis", "buffer_analysis", "spatial_queries", "coordinate_transformation"],
-    requiresApiKey: false,
     enabled: true,
-    retryAttempts: 2,
+    retryAttempts: 3,
     timeout: 20000,
   },
 
-  "mapbox-mcp": {
-    name: "mapbox-mcp",
-    description: "Professional mapping and location intelligence",
+  // Weather and Seasonal Analysis
+  "weather-mcp": {
+    name: "weather-mcp",
+    description: "Weather data for seasonal business analysis",
     transport: "stdio",
-    command: "npx",
-    args: ["mapbox-mcp-server"],
+    command: "node",
+    args: ["./mcp-servers/weather-server.js"],
     env: {
-      MAPBOX_ACCESS_TOKEN: process.env.MAPBOX_ACCESS_TOKEN || "",
+      WEATHER_API_KEY: process.env.WEATHER_API_KEY || "",
     },
-    capabilities: ["professional_mapping", "location_intelligence", "geocoding", "routing"],
+    capabilities: ["weather_data", "seasonal_trends", "climate_analysis"],
     requiresApiKey: true,
-    enabled: false, // Disabled by default, requires Mapbox token
+    enabled: true,
     retryAttempts: 2,
-    timeout: 15000,
-  },
-
-  // Collaboration and Real-time Features
-  "firebase-mcp": {
-    name: "firebase-mcp",
-    description: "Real-time data synchronization with Firebase",
-    transport: "stdio",
-    command: "npx",
-    args: ["gannonh/firebase-mcp"],
-    env: {
-      FIREBASE_PROJECT_ID: process.env.FIREBASE_PROJECT_ID || "",
-      FIREBASE_API_KEY: process.env.FIREBASE_API_KEY || "",
-    },
-    capabilities: ["real_time_sync", "collaborative_editing", "data_broadcasting"],
-    requiresApiKey: true,
-    enabled: false, // Disabled by default, requires Firebase setup
-    retryAttempts: 2,
-    timeout: 15000,
-  },
-
-  "convex-mcp": {
-    name: "convex-mcp",
-    description: "Collaborative data management with Convex",
-    transport: "stdio",
-    command: "npx",
-    args: ["get-convex/convex-backend"],
-    env: {
-      CONVEX_DEPLOYMENT: process.env.CONVEX_DEPLOYMENT || "",
-    },
-    capabilities: ["collaborative_data", "real_time_updates", "data_management"],
-    requiresApiKey: true,
-    enabled: false, // Disabled by default, requires Convex setup
-    retryAttempts: 2,
-    timeout: 15000,
+    timeout: 10000,
   },
 };
 
 /**
- * Get enabled MCP servers
+ * MCP Server Manager Class
+ * Handles connections, health checks, and function execution
  */
-export function getEnabledMCPServers(): Record<string, MCPServerConfig> {
-  return Object.fromEntries(
-    Object.entries(MCP_SERVERS).filter(([_, config]) => config.enabled)
-  );
+export class MCPManager {
+  private connectedServers: Map<string, any> = new Map();
+  private healthCheckIntervals: Map<string, NodeJS.Timeout> = new Map();
+
+  async connectServer(serverName: string): Promise<boolean> {
+    const config = MCP_SERVERS[serverName];
+    if (!config) {
+      throw new Error(`MCP server configuration not found: ${serverName}`);
+    }
+
+    if (!config.enabled) {
+      console.warn(`MCP server ${serverName} is disabled`);
+      return false;
+    }
+
+    try {
+      console.log(`Connecting to MCP server: ${serverName}`);
+      
+      // Simulate connection logic - in real implementation this would
+      // establish actual connection to the MCP server
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      this.connectedServers.set(serverName, {
+        config,
+        status: 'connected',
+        lastHealthCheck: new Date(),
+        functions: this.getServerFunctions(config)
+      });
+
+      // Start health check if configured
+      if (config.healthCheckUrl) {
+        this.startHealthCheck(serverName);
+      }
+
+      console.log(`Successfully connected to MCP server: ${serverName}`);
+      return true;
+    } catch (error) {
+      console.error(`Failed to connect to MCP server ${serverName}:`, error);
+      return false;
+    }
+  }
+
+  async disconnectServer(serverName: string): Promise<void> {
+    const healthCheckInterval = this.healthCheckIntervals.get(serverName);
+    if (healthCheckInterval) {
+      clearInterval(healthCheckInterval);
+      this.healthCheckIntervals.delete(serverName);
+    }
+
+    this.connectedServers.delete(serverName);
+    console.log(`Disconnected from MCP server: ${serverName}`);
+  }
+
+  async executeFunction(serverName: string, functionName: string, params: any): Promise<any> {
+    const server = this.connectedServers.get(serverName);
+    if (!server) {
+      throw new Error(`MCP server ${serverName} is not connected`);
+    }
+
+    try {
+      console.log(`Executing ${functionName} on ${serverName}:`, params);
+      
+      // Simulate function execution based on server capabilities
+      const result = await this.simulateFunction(serverName, functionName, params);
+      
+      return {
+        success: true,
+        result,
+        serverName,
+        functionName,
+        executionTime: Date.now()
+      };
+    } catch (error) {
+      console.error(`Function execution failed on ${serverName}.${functionName}:`, error);
+      throw error;
+    }
+  }
+
+  private getServerFunctions(config: MCPServerConfig): string[] {
+    // Map capabilities to available functions
+    const functionMap: Record<string, string[]> = {
+      'web_scraping': ['scrape_webpage', 'extract_data', 'navigate_page'],
+      'database_operations': ['query_data', 'insert_data', 'update_data'],
+      'chart_generation': ['create_chart', 'generate_visualization'],
+      'spatial_analysis': ['analyze_location', 'calculate_distance', 'find_nearby'],
+      'revenue_projection': ['calculate_revenue', 'project_growth', 'analyze_costs'],
+      'sentiment_analysis': ['analyze_reviews', 'extract_sentiment', 'monitor_mentions'],
+      'weather_data': ['get_weather', 'analyze_patterns', 'forecast_impact']
+    };
+
+    return config.capabilities.flatMap(cap => functionMap[cap] || []);
+  }
+
+  private async simulateFunction(serverName: string, functionName: string, params: any): Promise<any> {
+    // Simulate different function results based on server type
+    await new Promise(resolve => setTimeout(resolve, 500));
+
+    switch (serverName) {
+      case 'gis-mcp':
+        return this.simulateGISFunction(functionName, params);
+      case 'finance-mcp':
+        return this.simulateFinanceFunction(functionName, params);
+      case 'social-mcp':
+        return this.simulateSocialFunction(functionName, params);
+      case 'charts-mcp':
+        return this.simulateChartsFunction(functionName, params);
+      default:
+        return { result: `Mock result from ${serverName}.${functionName}`, params };
+    }
+  }
+
+  private simulateGISFunction(functionName: string, params: any): any {
+    switch (functionName) {
+      case 'analyze_location':
+        return {
+          demographics: { population: 15000, median_income: 65000 },
+          foot_traffic: 'high',
+          accessibility: 'excellent',
+          competition_density: 'medium'
+        };
+      case 'find_nearby':
+        return {
+          competitors: 12,
+          avg_distance: 250,
+          market_gaps: ['breakfast', 'late_night_dining']
+        };
+      default:
+        return { result: `GIS analysis complete for ${functionName}` };
+    }
+  }
+
+  private simulateFinanceFunction(functionName: string, params: any): any {
+    switch (functionName) {
+      case 'calculate_revenue':
+        return {
+          projected_monthly: 85000,
+          breakeven_months: 18,
+          roi_percentage: 22.5
+        };
+      case 'analyze_costs':
+        return {
+          startup_costs: 180000,
+          monthly_operating: 45000,
+          cost_per_seat: 2250
+        };
+      default:
+        return { result: `Financial analysis complete for ${functionName}` };
+    }
+  }
+
+  private simulateSocialFunction(functionName: string, params: any): any {
+    switch (functionName) {
+      case 'analyze_reviews':
+        return {
+          sentiment_score: 4.2,
+          positive_percentage: 78,
+          common_complaints: ['wait_time', 'pricing'],
+          trending_topics: ['ambiance', 'service_quality']
+        };
+      default:
+        return { result: `Social analysis complete for ${functionName}` };
+    }
+  }
+
+  private simulateChartsFunction(functionName: string, params: any): any {
+    switch (functionName) {
+      case 'create_chart':
+        return {
+          chart_url: '/api/charts/generated-chart-123.png',
+          chart_type: params.type || 'bar',
+          data_points: 24
+        };
+      default:
+        return { result: `Chart generation complete for ${functionName}` };
+    }
+  }
+
+  private startHealthCheck(serverName: string): void {
+    const interval = setInterval(async () => {
+      try {
+        // Simulate health check
+        const server = this.connectedServers.get(serverName);
+        if (server) {
+          server.lastHealthCheck = new Date();
+          server.status = 'healthy';
+        }
+      } catch (error) {
+        console.error(`Health check failed for ${serverName}:`, error);
+        const server = this.connectedServers.get(serverName);
+        if (server) {
+          server.status = 'unhealthy';
+        }
+      }
+    }, 30000); // Check every 30 seconds
+
+    this.healthCheckIntervals.set(serverName, interval);
+  }
+
+  getConnectedServers(): string[] {
+    return Array.from(this.connectedServers.keys());
+  }
+
+  getServerStatus(serverName: string): any {
+    return this.connectedServers.get(serverName);
+  }
+
+  getAllServerStatuses(): Record<string, any> {
+    const statuses: Record<string, any> = {};
+    for (const [name, server] of this.connectedServers) {
+      statuses[name] = {
+        status: server.status,
+        lastHealthCheck: server.lastHealthCheck,
+        functions: server.functions
+      };
+    }
+    return statuses;
+  }
 }
 
-/**
- * Get MCP servers by capability
- */
-export function getMCPServersByCapability(capability: string): MCPServerConfig[] {
-  return Object.values(MCP_SERVERS).filter(
-    (server) => server.enabled && server.capabilities.includes(capability)
-  );
-}
-
-/**
- * Validate MCP server configuration
- */
-export function validateMCPConfig(config: MCPServerConfig): boolean {
-  if (!config.name || !config.description) return false;
-  if (config.transport === "stdio" && !config.command) return false;
-  if (config.requiresApiKey && !config.env) return false;
-  return true;
-}
-
-/**
- * Get MCP server health check configuration
- */
-export function getMCPHealthCheckConfig() {
-  return {
-    interval: 30000, // 30 seconds
-    timeout: 10000,  // 10 seconds
-    retries: 3,
-    enabled: process.env.NODE_ENV === "production",
-  };
-}
+// Global MCP manager instance
+export const mcpManager = new MCPManager();

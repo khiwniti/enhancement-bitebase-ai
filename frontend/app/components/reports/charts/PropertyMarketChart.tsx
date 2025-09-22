@@ -20,14 +20,34 @@ export function PropertyMarketChart({
   reportId,
   className
 }: PropertyMarketChartProps) {
-  // Mock data for property market visualization
-  const mockPropertyData = data?.propertyAnalysis || {
-    priceRanges: [
-      { range: '฿10-15M', properties: 45, avgSize: 120, avgPrice: 12500000 },
-      { range: '฿15-25M', properties: 28, avgSize: 160, avgPrice: 20000000 },
-      { range: '฿25-40M', properties: 18, avgSize: 220, avgPrice: 32500000 },
-      { range: '฿40M+', properties: 9, avgSize: 350, avgPrice: 55000000 }
-    ],
+  // Use provided data or show empty state
+  const propertyData = data?.propertyAnalysis;
+
+  if (!propertyData) {
+    return (
+      <Card className={cn("w-full", className)}>
+        <CardHeader>
+          <CardTitle className="flex items-center justify-between">
+            Property Market Analysis
+            <Badge variant="outline">No Data</Badge>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center justify-center h-64 text-gray-500">
+            <div className="text-center">
+              <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-lg flex items-center justify-center">
+                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+              </div>
+              <p className="text-sm font-medium">Property Data Unavailable</p>
+              <p className="text-xs text-gray-400 mt-1">Connect to data sources to view market analysis</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
     pricePerSqm: [
       { district: 'Sukhumvit', price: 180000, growth: 8.5, properties: 120 },
       { district: 'Silom', price: 165000, growth: 6.2, properties: 95 },

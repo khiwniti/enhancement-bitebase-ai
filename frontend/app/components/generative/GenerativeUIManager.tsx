@@ -1,4 +1,4 @@
-import React, { useState, useCallback, Suspense } from 'react';
+import React, { useState, useCallback, Suspense, useRef, useEffect } from 'react';
 import { LocationCard } from './LocationCard';
 import { MarketAnalysisCard } from './MarketAnalysisCard';
 import { CompetitorAnalysisCard } from './CompetitorAnalysisCard';
@@ -7,7 +7,11 @@ import { useSharedState } from '@/components/shared/SharedStateProvider';
 import { restaurantDataService, Restaurant } from '@/services/restaurant-data-service';
 import { GeoPoint } from '@/lib/geospatial-analysis';
 import { Card, CardHeader, CardContent } from '../ui/card';
-import { Loader2 } from 'lucide-react';
+import { Button } from '../ui/button';
+import { Input } from '../ui/input';
+import { Textarea } from '../ui/textarea';
+import { Loader2, Edit3, Save, X, Move, MoreHorizontal, Copy, Trash } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 // Performance optimized loading component
 const LoadingFallback = () => (
@@ -19,8 +23,20 @@ const LoadingFallback = () => (
   </Card>
 );
 
+// Notion-style block interface
+interface NotionBlock {
+  id: string;
+  type: 'text' | 'chart' | 'table' | 'map' | 'image' | 'code' | 'quote' | 'heading' | 'list' | 'divider';
+  content: any;
+  position: { x: number; y: number };
+  size: { width: number; height: number };
+  isEditing: boolean;
+  metadata?: Record<string, any>;
+}
+
+// Enhanced generative UI props with editing capabilities
 export interface GenerativeUIProps {
-  type: 'location' | 'market_analysis' | 'competitor_analysis' | 'demographic_data' | 'revenue_projection' | 'custom_report';
+  type: 'location' | 'market_analysis' | 'competitor_analysis' | 'demographic_data' | 'revenue_projection' | 'custom_report' | 'notion_blocks';
   data: any;
   onApprove?: (data: any) => void;
   onReject?: () => void;
@@ -28,6 +44,9 @@ export interface GenerativeUIProps {
   messageId?: string;
   showActions?: boolean;
   layoutConfig?: ReportLayout;
+  editable?: boolean;
+  notionBlocks?: NotionBlock[];
+  onBlocksChange?: (blocks: NotionBlock[]) => void;
 }
 
 export function GenerativeUIManager({ 
@@ -38,17 +57,303 @@ export function GenerativeUIManager({
   onRequestMore,
   messageId,
   showActions = true,
-  layoutConfig 
+  layoutConfig,
+  editable = false,
+  notionBlocks = [],
+  onBlocksChange
 }: GenerativeUIProps) {
   const [isProcessing, setIsProcessing] = useState(false);
+  const [blocks, setBlocks] = useState<NotionBlock[]>(notionBlocks);
+  const [draggedBlock, setDraggedBlock] = useState<string | null>(null);
+  const [editingBlock, setEditingBlock] = useState<string | null>(null);
+  const dragRef = useRef<HTMLDivElement>(null);
+  
   const { 
     addMarker, 
     addRestaurant, 
     conductMarketAnalysis, 
     generateLocationInsights,
     generateCompetitorAnalysis,
-    generateRevenueProjection 
+    generateRevenueProjection,
+    enableCollaboration,
+    runSupervisorAgent,
+    executeMCPFunction
   } = useSharedState();
+
+  // Notion-style block management
+  const createNewBlock = useCallback((type: NotionBlock['type'], content: any = '', position?: { x: number; y: number }) => {
+    const newBlock: NotionBlock = {
+      id: `block-${Date.now()}-${Math.random()}`,
+      type,
+      content,
+      position: position || { x: 0, y: blocks.length * 120 },
+      size: { width: 400, height: type === 'text' ? 100 : 200 },
+      isEditing: true,
+      metadata: {}
+    };
+    
+    const newBlocks = [...blocks, newBlock];
+    setBlocks(newBlocks);
+    setEditingBlock(newBlock.id);
+    onBlocksChange?.(newBlocks);
+  }, [blocks, onBlocksChange]);
+
+  const updateBlock = useCallback((blockId: string, updates: Partial<NotionBlock>) => {
+    const newBlocks = blocks.map(block =>
+      block.id === blockId ? { ...block, ...updates } : block
+    );
+    setBlocks(newBlocks);
+    onBlocksChange?.(newBlocks);
+  }, [blocks, onBlocksChange]);
+
+  const deleteBlock = useCallback((blockId: string) => {
+    const newBlocks = blocks.filter(block => block.id !== blockId);
+    setBlocks(newBlocks);
+    onBlocksChange?.(newBlocks);
+  }, [blocks, onBlocksChange]);
+
+  const duplicateBlock = useCallback((blockId: string) => {
+    const block = blocks.find(b => b.id === blockId);
+    if (block) {
+      const newBlock: NotionBlock = {
+        ...block,
+        id: `block-${Date.now()}-${Math.random()}`,
+        position: { x: block.position.x + 20, y: block.position.y + 20 }
+      };
+      const newBlocks = [...blocks, newBlock];
+      setBlocks(newBlocks);
+      onBlocksChange?.(newBlocks);
+    }
+  }, [blocks, onBlocksChange]);
+
+  // Drag and drop functionality
+  const handleDragStart = useCallback((blockId: string) => {
+    setDraggedBlock(blockId);
+  }, []);
+
+  const handleDragEnd = useCallback(() => {
+    setDraggedBlock(null);
+  }, []);
+
+  const handleDrop = useCallback((e: React.DragEvent, blockId: string) => {
+    e.preventDefault();
+    if (draggedBlock && draggedBlock !== blockId) {
+      const draggedIndex = blocks.findIndex(b => b.id === draggedBlock);
+      const targetIndex = blocks.findIndex(b => b.id === blockId);
+      
+      if (draggedIndex !== -1 && targetIndex !== -1) {
+        const newBlocks = [...blocks];
+        const [removed] = newBlocks.splice(draggedIndex, 1);
+        newBlocks.splice(targetIndex, 0, removed);
+        
+        // Update positions
+        newBlocks.forEach((block, index) => {
+          block.position.y = index * 120;
+        });
+        
+        setBlocks(newBlocks);
+        onBlocksChange?.(newBlocks);
+      }
+    }
+  }, [draggedBlock, blocks, onBlocksChange]);
+
+  // Render Notion-style block
+  const renderNotionBlock = useCallback((block: NotionBlock) => {
+    const isEditing = editingBlock === block.id;
+    
+    return (
+      <motion.div
+        key={block.id}
+        layout
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -20 }}
+        className={`relative border border-gray-700 rounded-lg bg-gray-800 dark:bg-gray-800 shadow-sm hover:shadow-md transition-shadow ${
+          draggedBlock === block.id ? 'opacity-50' : ''
+        }`}
+        style={{
+          position: 'absolute',
+          left: block.position.x,
+          top: block.position.y,
+          width: block.size.width,
+          minHeight: block.size.height
+        }}
+        draggable={!isEditing}
+        onDragStart={() => handleDragStart(block.id)}
+        onDragEnd={handleDragEnd}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => handleDrop(e, block.id)}
+      >
+        {/* Block Controls */}
+        <div className="absolute -left-8 top-2 opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="flex flex-col gap-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-6 w-6 p-0"
+              onMouseDown={() => handleDragStart(block.id)}
+            >
+              <Move className="h-3 w-3" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-6 w-6 p-0"
+              onClick={() => setEditingBlock(isEditing ? null : block.id)}
+            >
+              <Edit3 className="h-3 w-3" />
+            </Button>
+          </div>
+        </div>
+
+        {/* Block Content */}
+        <div className="p-4 group">
+          {isEditing ? (
+            <EditableBlockContent
+              block={block}
+              onSave={(content) => {
+                updateBlock(block.id, { content, isEditing: false });
+                setEditingBlock(null);
+              }}
+              onCancel={() => setEditingBlock(null)}
+            />
+          ) : (
+            <BlockContent block={block} />
+          )}
+          
+          {/* Action Menu */}
+          <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="flex gap-1">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-6 w-6 p-0"
+                onClick={() => duplicateBlock(block.id)}
+              >
+                <Copy className="h-3 w-3" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-6 w-6 p-0 text-red-500 hover:text-red-600"
+                onClick={() => deleteBlock(block.id)}
+              >
+                <Trash className="h-3 w-3" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    );
+  }, [editingBlock, draggedBlock, handleDragStart, handleDragEnd, handleDrop, updateBlock, duplicateBlock, deleteBlock]);
+
+  // Editable block content component
+  const EditableBlockContent = ({ block, onSave, onCancel }: {
+    block: NotionBlock;
+    onSave: (content: any) => void;
+    onCancel: () => void;
+  }) => {
+    const [content, setContent] = useState(block.content);
+
+    return (
+      <div className="space-y-2">
+        {block.type === 'text' && (
+          <Textarea
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            placeholder="Enter text..."
+            className="min-h-[80px]"
+          />
+        )}
+        {block.type === 'heading' && (
+          <Input
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            placeholder="Enter heading..."
+            className="text-lg font-semibold"
+          />
+        )}
+        <div className="flex gap-2">
+          <Button size="sm" onClick={() => onSave(content)}>
+            <Save className="h-3 w-3 mr-1" />
+            Save
+          </Button>
+          <Button size="sm" variant="outline" onClick={onCancel}>
+            <X className="h-3 w-3 mr-1" />
+            Cancel
+          </Button>
+        </div>
+      </div>
+    );
+  };
+
+  // Block content display component
+  const BlockContent = ({ block }: { block: NotionBlock }) => {
+    switch (block.type) {
+      case 'text':
+        return <p className="text-sm leading-relaxed">{block.content || 'Empty text block'}</p>;
+      case 'heading':
+        return <h3 className="text-lg font-semibold">{block.content || 'Empty heading'}</h3>;
+      case 'chart':
+        return (
+          <div className="border-2 border-dashed border-gray-200 rounded p-4 text-center text-gray-500">
+            Chart: {block.content?.type || 'Unknown'}
+          </div>
+        );
+      case 'table':
+        return (
+          <div className="border-2 border-dashed border-gray-200 rounded p-4 text-center text-gray-500">
+            Table: {block.content?.rows || 0} rows
+          </div>
+        );
+      default:
+        return <div className="text-gray-400">Unsupported block type: {block.type}</div>;
+    }
+  };
+
+  // Handle rendering Notion-style blocks or regular components
+  if (type === 'notion_blocks' || editable) {
+    return (
+      <div className="relative w-full min-h-[400px] border rounded-lg bg-gray-50">
+        {/* Block Creation Toolbar */}
+        <div className="sticky top-0 z-10 bg-gray-800 dark:bg-gray-800 border-b border-gray-700 p-4">
+          <div className="flex gap-2 flex-wrap">
+            <Button size="sm" onClick={() => createNewBlock('text')}>
+              Text
+            </Button>
+            <Button size="sm" onClick={() => createNewBlock('heading')}>
+              Heading
+            </Button>
+            <Button size="sm" onClick={() => createNewBlock('chart')}>
+              Chart
+            </Button>
+            <Button size="sm" onClick={() => createNewBlock('table')}>
+              Table
+            </Button>
+            <Button size="sm" onClick={() => createNewBlock('divider')}>
+              Divider
+            </Button>
+          </div>
+        </div>
+
+        {/* Blocks Canvas */}
+        <div className="relative p-4" style={{ minHeight: '600px' }}>
+          <AnimatePresence>
+            {blocks.map(renderNotionBlock)}
+          </AnimatePresence>
+          
+          {blocks.length === 0 && (
+            <div className="absolute inset-0 flex items-center justify-center text-gray-400">
+              <div className="text-center">
+                <p className="text-lg mb-2">No blocks yet</p>
+                <p className="text-sm">Click a button above to create your first block</p>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   const handleApprove = useCallback(async (approvedData: any) => {
     setIsProcessing(true);

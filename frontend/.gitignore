@@ -33,6 +33,10 @@ yarn-error.log*
 .env*.local
 .env
 
+# Firebase credentials
+firebase-service-account.json
+*firebase-service-account*
+
 # vercel
 .vercel
 

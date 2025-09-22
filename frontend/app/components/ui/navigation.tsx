@@ -117,9 +117,9 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({ className 
   };
 
   return (
-    <div className={`w-64 bg-white border-r border-gray-200 h-full flex flex-col ${className}`}>
+    <div className={`w-64 bg-gray-800 dark:bg-gray-800 border-r border-gray-700 h-full flex flex-col ${className}`}>
       {/* Header */}
-      <div className="p-6 border-b border-gray-200">
+      <div className="p-6 border-b border-gray-700">
         <div className="flex items-center space-x-3">
           <img
             src="https://www.gstatic.com/monospace/250314/icon-192.png"
@@ -127,8 +127,8 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({ className 
             className="w-8 h-8"
           />
           <div>
-            <h1 className="text-xl font-semibold text-gray-900">BiteBase</h1>
-            <p className="text-xs text-gray-600">Intelligence Platform</p>
+            <h1 className="text-xl font-semibold text-gray-100">BiteBase</h1>
+            <p className="text-xs text-gray-400">Intelligence Platform</p>
           </div>
         </div>
       </div>
@@ -163,8 +163,8 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({ className 
                         variant="secondary" 
                         className={`text-xs ${
                           isItemActive 
-                            ? "bg-white/20 text-white border-white/30" 
-                            : "bg-orange-100 text-orange-800 border-orange-200"
+                            ? "bg-gray-700/50 text-gray-100 border-gray-600" 
+                            : "bg-orange-900/60 text-orange-200 border-orange-700"
                         }`}
                       >
                         {item.badge}
@@ -236,7 +236,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
   className 
 }) => {
   return (
-    <div className={`bg-white border-b border-gray-200 ${className}`}>
+    <div className={`bg-gray-800 dark:bg-gray-800 border-b border-gray-700 ${className}`}>
       <div className="px-6 py-4">
         <div className="flex items-center justify-between">
           <div>

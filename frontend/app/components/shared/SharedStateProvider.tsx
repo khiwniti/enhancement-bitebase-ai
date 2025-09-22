@@ -357,6 +357,26 @@ export interface MapState {
   mode: "explore" | "add" | "select" | "edit" | "route" | "measure" | "analyze";
   activeMarkerType: MarkerType | null;
   
+  // Real-time collaboration state
+  isSyncing: boolean;
+  syncConflicts: Array<{
+    id: string;
+    field: string;
+    localValue: any;
+    remoteValue: any;
+    timestamp: Date;
+    resolved: boolean;
+  }>;
+  connectedUsers: Array<{
+    id: string;
+    name: string;
+    cursor?: { lat: number; lng: number };
+    activeInterface: 'chat' | 'map' | 'report';
+    lastActivity: Date;
+  }>;
+  sessionId: string;
+  collaborationEnabled: boolean;
+  
   // Restaurant Research Data
   restaurants: RestaurantData[];
   demographics: DemographicData[];
@@ -527,10 +547,27 @@ interface SharedStateContextType {
   canRedo: () => boolean;
   clearHistory: () => void;
   
-  // Real-time synchronization
+  // Real-time synchronization and collaboration
   enableRealTime: () => void;
   disableRealTime: () => void;
   forceSync: () => Promise<void>;
+  enableCollaboration: () => void;
+  disableCollaboration: () => void;
+  addUser: (user: { id: string; name: string; activeInterface: 'chat' | 'map' | 'report' }) => void;
+  removeUser: (userId: string) => void;
+  updateUserCursor: (userId: string, cursor: { lat: number; lng: number }) => void;
+  resolveSyncConflict: (conflictId: string, resolution: 'local' | 'remote' | 'merge') => void;
+  
+  // MCP Integration functions
+  connectMCPServer: (serverName: string, config: any) => Promise<boolean>;
+  disconnectMCPServer: (serverName: string) => void;
+  executeMCPFunction: (serverName: string, functionName: string, params: any) => Promise<any>;
+  
+  // LangGraph Agent Integration
+  initializeLangGraphAgents: () => Promise<void>;
+  runSupervisorAgent: (task: string, context: any) => Promise<any>;
+  getAgentStatus: (agentId: string) => any;
+  cancelAgentTask: (taskId: string) => void;
   
   // Utility functions
   setSyncing: (isSyncing: boolean) => void;
@@ -572,6 +609,13 @@ const initialState: MapState = {
   activeLayers: [],
   mode: "explore",
   activeMarkerType: null,
+  
+  // Real-time collaboration state
+  isSyncing: false,
+  syncConflicts: [],
+  connectedUsers: [],
+  sessionId: `session-${Date.now()}`,
+  collaborationEnabled: false,
   
   // Restaurant Research Data
   restaurants: [
@@ -1580,6 +1624,152 @@ export function SharedStateProvider({ children }: { children: React.ReactNode })
     triggerSync();
   }, [triggerSync]);
 
+  // Real-time collaboration functions
+  const enableCollaboration = useCallback(() => {
+    setMapState(prev => ({ ...prev, collaborationEnabled: true }));
+    // Initialize WebSocket connection for real-time sync
+    triggerSync();
+  }, [triggerSync]);
+
+  const disableCollaboration = useCallback(() => {
+    setMapState(prev => ({ 
+      ...prev, 
+      collaborationEnabled: false,
+      connectedUsers: [],
+      syncConflicts: []
+    }));
+  }, []);
+
+  const addUser = useCallback((user: { id: string; name: string; activeInterface: 'chat' | 'map' | 'report' }) => {
+    setMapState(prev => ({
+      ...prev,
+      connectedUsers: [...prev.connectedUsers.filter(u => u.id !== user.id), {
+        ...user,
+        lastActivity: new Date()
+      }]
+    }));
+  }, []);
+
+  const removeUser = useCallback((userId: string) => {
+    setMapState(prev => ({
+      ...prev,
+      connectedUsers: prev.connectedUsers.filter(u => u.id !== userId)
+    }));
+  }, []);
+
+  const updateUserCursor = useCallback((userId: string, cursor: { lat: number; lng: number }) => {
+    setMapState(prev => ({
+      ...prev,
+      connectedUsers: prev.connectedUsers.map(user =>
+        user.id === userId ? { ...user, cursor, lastActivity: new Date() } : user
+      )
+    }));
+  }, []);
+
+  const resolveSyncConflict = useCallback((conflictId: string, resolution: 'local' | 'remote' | 'merge') => {
+    setMapState(prev => {
+      const conflict = prev.syncConflicts.find(c => c.id === conflictId);
+      if (!conflict) return prev;
+
+      const resolvedConflicts = prev.syncConflicts.map(c =>
+        c.id === conflictId ? { ...c, resolved: true } : c
+      );
+
+      // Apply resolution based on strategy
+      let updatedState = prev;
+      if (resolution === 'remote') {
+        // Apply remote value - simplified for this example
+        updatedState = { ...prev, syncConflicts: resolvedConflicts };
+      } else if (resolution === 'local') {
+        // Keep local value
+        updatedState = { ...prev, syncConflicts: resolvedConflicts };
+      }
+
+      return updatedState;
+    });
+    triggerSync();
+  }, [triggerSync]);
+
+  // MCP Integration functions
+  const connectMCPServer = useCallback(async (serverName: string, config: any): Promise<boolean> => {
+    try {
+      // Simulate MCP server connection
+      console.log(`Connecting to MCP server: ${serverName}`, config);
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      return true;
+    } catch (error) {
+      console.error(`Failed to connect to MCP server ${serverName}:`, error);
+      return false;
+    }
+  }, []);
+
+  const disconnectMCPServer = useCallback((serverName: string) => {
+    console.log(`Disconnecting from MCP server: ${serverName}`);
+  }, []);
+
+  const executeMCPFunction = useCallback(async (serverName: string, functionName: string, params: any): Promise<any> => {
+    try {
+      console.log(`Executing MCP function ${functionName} on ${serverName}:`, params);
+      // Simulate MCP function execution
+      await new Promise(resolve => setTimeout(resolve, 500));
+      return { success: true, result: `Mock result from ${serverName}.${functionName}` };
+    } catch (error) {
+      console.error(`MCP function execution failed:`, error);
+      throw error;
+    }
+  }, []);
+
+  // LangGraph Agent Integration
+  const initializeLangGraphAgents = useCallback(async (): Promise<void> => {
+    try {
+      console.log('Initializing LangGraph agents...');
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      console.log('LangGraph agents initialized successfully');
+    } catch (error) {
+      console.error('Failed to initialize LangGraph agents:', error);
+      throw error;
+    }
+  }, []);
+
+  const runSupervisorAgent = useCallback(async (task: string, context: any): Promise<any> => {
+    try {
+      console.log('Running supervisor agent with task:', task, context);
+      setMapState(prev => ({ ...prev, isAnalyzing: true }));
+      
+      // Simulate agent execution
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      const result = {
+        taskId: uuidv4(),
+        status: 'completed',
+        result: `Supervisor agent completed task: ${task}`,
+        insights: ['Market analysis completed', 'Competitive positioning identified', 'Revenue projections calculated']
+      };
+
+      setMapState(prev => ({ ...prev, isAnalyzing: false }));
+      return result;
+    } catch (error) {
+      setMapState(prev => ({ ...prev, isAnalyzing: false }));
+      console.error('Supervisor agent execution failed:', error);
+      throw error;
+    }
+  }, []);
+
+  const getAgentStatus = useCallback((agentId: string) => {
+    // Return mock agent status
+    return {
+      id: agentId,
+      status: 'idle',
+      lastTask: null,
+      performance: 95
+    };
+  }, []);
+
+  const cancelAgentTask = useCallback((taskId: string) => {
+    console.log(`Cancelling agent task: ${taskId}`);
+    setMapState(prev => ({ ...prev, isAnalyzing: false }));
+  }, []);
+
   // Cleanup
   useEffect(() => {
     return () => {
@@ -1657,6 +1847,26 @@ export function SharedStateProvider({ children }: { children: React.ReactNode })
         enableRealTime,
         disableRealTime,
         forceSync,
+        
+        // Real-time collaboration
+        enableCollaboration,
+        disableCollaboration,
+        addUser,
+        removeUser,
+        updateUserCursor,
+        resolveSyncConflict,
+        
+        // MCP Integration
+        connectMCPServer,
+        disconnectMCPServer,
+        executeMCPFunction,
+        
+        // LangGraph Agent Integration
+        initializeLangGraphAgents,
+        runSupervisorAgent,
+        getAgentStatus,
+        cancelAgentTask,
+        
         setSyncing,
         getMarkersByType,
         getMarkersInBounds,

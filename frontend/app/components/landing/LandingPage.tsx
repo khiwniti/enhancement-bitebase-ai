@@ -5,6 +5,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import AuthButton from "@/components/auth/AuthButton";
 import {
   ChevronRight,
   BarChart3,
@@ -114,13 +115,13 @@ const LandingPage: React.FC<LandingPageProps> = ({
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
       {/* Modern Header */}
       <motion.header
         initial={{ y: -100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6 }}
-        className="relative z-50 bg-white/80 backdrop-blur-md border-b border-white/20 shadow-sm"
+        className="relative z-50 bg-gray-800/80 dark:bg-gray-800/80 backdrop-blur-md border-b border-gray-700/20 shadow-sm"
       >
         <div className="max-w-7xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
@@ -134,7 +135,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                   <Utensils className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <h1 className="text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent">
+                  <h1 className="text-xl font-bold bg-gradient-to-r from-gray-100 to-gray-300 bg-clip-text text-transparent">
                     BiteBase Intelligence
                   </h1>
                   <Badge variant="secondary" className="text-xs bg-blue-100 text-blue-800 border-blue-200">
@@ -160,9 +161,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
               >
                 Documentation
               </Button>
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg">
-                <span className="text-xs font-medium text-white">AI</span>
-              </div>
+              <AuthButton />
             </div>
           </div>
         </div>
@@ -206,7 +205,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
               transition={{ duration: 0.8, delay: 0.6 }}
               className="text-5xl md:text-7xl font-bold mb-6 leading-tight"
             >
-              <span className="bg-gradient-to-r from-gray-900 via-blue-900 to-indigo-900 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-gray-100 via-blue-300 to-indigo-300 bg-clip-text text-transparent">
                 Transform Your
               </span>
               <br />
@@ -219,7 +218,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.8 }}
-              className="text-xl text-gray-600 mb-12 max-w-3xl mx-auto leading-relaxed"
+              className="text-xl text-gray-300 dark:text-gray-300 mb-12 max-w-3xl mx-auto leading-relaxed"
             >
               Unlock powerful insights with our AI-driven market research platform.
               Analyze competitors, understand customers, and make data-driven decisions
@@ -256,7 +255,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* Features Section */}
-      <section className="py-24 bg-white/50">
+      <section className="py-24 bg-gray-800/50 dark:bg-gray-800/50">
         <div className="max-w-7xl mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -266,11 +265,11 @@ const LandingPage: React.FC<LandingPageProps> = ({
             className="text-center mb-16"
           >
             <h2 className="text-4xl font-bold mb-4">
-              <span className="bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-gray-100 to-gray-300 bg-clip-text text-transparent">
                 Intelligent Workspaces
               </span>
             </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+            <p className="text-xl text-gray-300 dark:text-gray-300 max-w-3xl mx-auto">
               Choose from our specialized AI-powered workspaces designed for restaurant market research and business intelligence
             </p>
           </motion.div>
@@ -292,23 +291,23 @@ const LandingPage: React.FC<LandingPageProps> = ({
                   className="group cursor-pointer"
                   onClick={template.onClick}
                 >
-                  <Card className="h-full bg-white/80 backdrop-blur-sm border-white/20 shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden">
+                  <Card className="h-full bg-gray-800/80 dark:bg-gray-800/80 backdrop-blur-sm border-gray-700/20 shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden">
                     <CardHeader className="pb-4">
                       <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${template.gradient} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300`}>
                         <IconComponent className="w-6 h-6 text-white" />
                       </div>
-                      <CardTitle className="text-lg font-semibold text-gray-900 group-hover:text-blue-600 transition-colors duration-300">
+                      <CardTitle className="text-lg font-semibold text-gray-100 dark:text-gray-100 group-hover:text-blue-400 transition-colors duration-300">
                         {template.title}
                       </CardTitle>
-                      <p className="text-sm text-gray-500 font-medium">{template.subtitle}</p>
+                      <p className="text-sm text-gray-400 dark:text-gray-400 font-medium">{template.subtitle}</p>
                     </CardHeader>
                     <CardContent className="pt-0">
-                      <p className="text-gray-600 text-sm mb-4 leading-relaxed">
+                      <p className="text-gray-300 dark:text-gray-300 text-sm mb-4 leading-relaxed">
                         {template.description}
                       </p>
                       <div className="space-y-2">
                         {template.features.slice(0, 3).map((feature, idx) => (
-                          <div key={idx} className="flex items-center text-xs text-gray-500">
+                          <div key={idx} className="flex items-center text-xs text-gray-400 dark:text-gray-400">
                             <div className="w-1.5 h-1.5 rounded-full bg-blue-400 mr-2" />
                             {feature}
                           </div>
@@ -366,7 +365,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* CTA Section */}
-      <section className="py-24 bg-white">
+      <section className="py-24 bg-gray-900 dark:bg-gray-900">
         <div className="max-w-4xl mx-auto px-6 text-center">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -375,11 +374,11 @@ const LandingPage: React.FC<LandingPageProps> = ({
             viewport={{ once: true }}
           >
             <h2 className="text-4xl font-bold mb-6">
-              <span className="bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-gray-100 to-gray-300 bg-clip-text text-transparent">
                 Ready to Transform Your Restaurant Business?
               </span>
             </h2>
-            <p className="text-xl text-gray-600 mb-12 max-w-2xl mx-auto">
+            <p className="text-xl text-gray-300 dark:text-gray-300 mb-12 max-w-2xl mx-auto">
               Join thousands of restaurant owners who are already using AI-powered insights
               to make smarter business decisions and drive growth.
             </p>

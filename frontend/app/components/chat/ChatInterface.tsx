@@ -927,7 +927,7 @@ export default function ChatInterface({
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.2 }}
-        className="glass border-b border-white/20 p-4 backdrop-blur-md"
+        className="glass border-b border-gray-700/20 p-4 backdrop-blur-md"
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
@@ -949,7 +949,7 @@ export default function ChatInterface({
               <Zap className="w-3 h-3 mr-1" />
               AI-Powered
             </Badge>
-            <Button variant="ghost" size="sm" className="hover:bg-white/20">
+            <Button variant="ghost" size="sm" className="hover:bg-gray-700/20">
               <History className="w-4 h-4" />
             </Button>
           </div>
@@ -1003,14 +1003,14 @@ export default function ChatInterface({
                           message.sender === "user"
                             ? "bg-gradient-to-br from-blue-500 to-blue-600 text-white"
                             : message.type === "error"
-                              ? "bg-red-50/80 border border-red-200 text-red-800"
+                              ? "bg-red-900/60 border border-red-700 text-red-200"
                               : message.type === "success"
-                                ? "bg-green-50/80 border border-green-200 text-green-800"
+                                ? "bg-green-900/60 border border-green-700 text-green-200"
                                 : message.type === "command"
-                                  ? "bg-yellow-50/80 border border-yellow-200 text-yellow-800"
+                                  ? "bg-yellow-900/60 border border-yellow-700 text-yellow-200"
                                   : message.type === "generative_ui"
-                                    ? "bg-blue-50/80 border border-blue-200 text-blue-800"
-                                    : "bg-white/80 border border-gray-200 text-gray-800"
+                                    ? "bg-blue-900/60 border border-blue-700 text-blue-200"
+                                    : "bg-gray-800/80 border border-gray-700 text-gray-200"
                         }`}
                       >
                         <div className="whitespace-pre-wrap text-sm leading-relaxed">
@@ -1018,7 +1018,7 @@ export default function ChatInterface({
                         </div>
 
                         {message.component && (
-                          <div className="mt-3 p-3 bg-white rounded border">
+                          <div className="mt-3 p-3 bg-gray-800 dark:bg-gray-800 rounded border border-gray-700">
                             <message.component />
                           </div>
                         )}
@@ -1148,8 +1148,8 @@ export default function ChatInterface({
                     <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-lg">
                       <Bot className="h-5 w-5" />
                     </div>
-                    <div className="bg-white/80 border border-gray-200 p-4 rounded-2xl shadow-sm backdrop-blur-sm">
-                      <div className="flex items-center gap-3 text-sm text-gray-600">
+                    <div className="bg-gray-800/80 border border-gray-700 p-4 rounded-2xl shadow-sm backdrop-blur-sm">
+                      <div className="flex items-center gap-3 text-sm text-gray-300">
                         <div className="flex space-x-1">
                           <div
                             className="w-2 h-2 bg-blue-500 rounded-full animate-bounce"
@@ -1193,7 +1193,7 @@ export default function ChatInterface({
             size="sm"
             variant="ghost"
             onClick={() => setShowAdvanced(!showAdvanced)}
-            className="hover:bg-white/20"
+            className="hover:bg-gray-700/20"
           >
             {showAdvanced ? "Less" : "More"}
           </Button>
@@ -1212,7 +1212,7 @@ export default function ChatInterface({
               >
                 <Button
                   variant="outline"
-                  className="text-xs justify-start h-auto py-3 bg-white/50 hover:bg-white/80 text-gray-700 border-white/30 transition-all duration-200 hover:scale-105"
+                  className="text-xs justify-start h-auto py-3 bg-gray-800/50 hover:bg-gray-700/80 text-gray-300 border-gray-600/30 transition-all duration-200 hover:scale-105"
                   onClick={() => handleSuggestionClick(command)}
                 >
                   <Code className="h-3 w-3 mr-2 flex-shrink-0 text-blue-500" />
@@ -1229,7 +1229,7 @@ export default function ChatInterface({
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.6 }}
-        className="glass border-t border-white/20 p-4 backdrop-blur-md"
+        className="glass border-t border-gray-700/20 p-4 backdrop-blur-md"
       >
         <form onSubmit={handleSubmit} className="flex w-full gap-3">
           <div className="flex-grow relative">
@@ -1239,13 +1239,13 @@ export default function ChatInterface({
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={handleKeyDown}
-              className="pr-12 h-12 rounded-xl border-white/30 bg-white/50 backdrop-blur-sm focus:bg-white/80 transition-all duration-200"
+              className="pr-12 h-12 rounded-xl border-gray-600/30 bg-gray-800/50 backdrop-blur-sm focus:bg-gray-700/80 transition-all duration-200"
               disabled={isProcessing}
             />
             {commandHistory.length > 0 && (
               <Badge
                 variant="outline"
-                className="absolute right-12 top-1/2 -translate-y-1/2 text-xs bg-white/50"
+                className="absolute right-12 top-1/2 -translate-y-1/2 text-xs bg-gray-800/50"
               >
                 <History className="h-3 w-3 mr-1" />
                 {commandHistory.length}
